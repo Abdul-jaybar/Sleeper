@@ -45,6 +45,15 @@ final class SoundMonitor: NSObject, SNResultsObserving {
         isRunning = true
     }
 
+    /// Restarts listening after an interruption. Reinstalls the tap because the
+    /// microphone's format can change when the audio route changes.
+    func restartIfNeeded() {
+        guard isRunning, !engine.isRunning else { return }
+        let detect = analyzer != nil
+        stop()
+        try? start(detectSnoring: detect)
+    }
+
     func stop() {
         guard isRunning else { return }
         engine.inputNode.removeTap(onBus: 0)

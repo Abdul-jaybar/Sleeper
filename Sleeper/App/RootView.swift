@@ -38,7 +38,10 @@ struct RootView: View {
                 night.finishedSession = nil
             }
         }
-        .onAppear { NightController.recoverUnfinished(in: context) }
+        .onAppear {
+            // Never touch tonight's session while a night is running.
+            if !night.isActive { NightController.recoverUnfinished(in: context) }
+        }
     }
 }
 

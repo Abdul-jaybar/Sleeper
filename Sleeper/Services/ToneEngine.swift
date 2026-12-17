@@ -9,8 +9,17 @@ final class ToneEngine {
     private let synth = Synth()
     private var node: AVAudioSourceNode?
     private var stopWork: DispatchWorkItem?
+    /// True from `play` until a fade-out or `stop` finishes. Used to restart after a phone call.
+    private(set) var shouldBePlaying = false
 
     var isPlaying: Bool { engine.isRunning }
+
+    /// Starts the engine again if something (a call, Siri, a route change) stopped it mid-sound.
+    func resumeIfNeeded() {
+        guard shouldBePlaying, node != nil, !engine.isRunning else { return }
+        engine.prepare()
+        try? engine.start()
+    }
 
     func play(_ voice: Voice, fadeIn seconds: Double, volume: Float) {
         stopWork?.cancel()
@@ -35,6 +44,7 @@ final class ToneEngine {
             self.node = node
         }
         synth.ramp(to: volume, over: seconds)
+        shouldBePlaying = true
         if !engine.isRunning {
             engine.prepare()
             try? engine.start()
@@ -43,13 +53,17 @@ final class ToneEngine {
 
     func fadeOut(_ seconds: Double) {
         synth.ramp(to: 0, over: seconds)
-        let work = DispatchWorkItem { [weak self] in self?.engine.stop() }
+        let work = DispatchWorkItem { [weak self] in
+            self?.shouldBePlaying = false
+            self?.engine.stop()
+        }
         stopWork = work
         DispatchQueue.main.asyncAfter(deadline: .now() + seconds + 0.2, execute: work)
     }
 
     func stop() {
         stopWork?.cancel()
+        shouldBePlaying = false
         synth.ramp(to: 0, over: 0)
         engine.stop()
     }

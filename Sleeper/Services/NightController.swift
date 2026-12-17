@@ -1,3 +1,4 @@
+import AVFoundation
 import SwiftData
 import SwiftUI
 
@@ -53,6 +54,7 @@ final class NightController: ObservableObject {
     private var snoredThisMinute = false
     private var recentMovement: [Double] = []
     private var lastPulse = Date.distantPast
+    private var audioObservers: [NSObjectProtocol] = []
 
     var isActive: Bool { phase != .idle }
 
@@ -121,8 +123,40 @@ final class NightController: ObservableObject {
         ticker = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
             Task { @MainActor in self?.tick() }
         }
+        watchAudioInterruptions()
         Haptics.shared.goodnight()
         withAnimation(.easeInOut(duration: 0.6)) { phase = .sleeping }
+    }
+
+    // MARK: Audio interruptions
+
+    /// A phone call, Siri or headphones being unplugged stops audio engines.
+    /// For an alarm clock that must never be silent in the morning, so restart them.
+    private func watchAudioInterruptions() {
+        let center = NotificationCenter.default
+        let recover: @Sendable (Notification) -> Void = { [weak self] _ in
+            Task { @MainActor in self?.recoverAudio() }
+        }
+        audioObservers = [
+            center.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { note in
+                let raw = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt
+                if raw == AVAudioSession.InterruptionType.ended.rawValue { recover(note) }
+            },
+            center.addObserver(forName: AVAudioSession.mediaServicesWereResetNotification, object: nil, queue: .main, using: recover),
+            center.addObserver(forName: .AVAudioEngineConfigurationChange, object: nil, queue: .main, using: recover),
+        ]
+    }
+
+    private func stopWatchingAudio() {
+        for observer in audioObservers { NotificationCenter.default.removeObserver(observer) }
+        audioObservers = []
+    }
+
+    private func recoverAudio() {
+        guard phase != .idle, phase != .saving else { return }
+        AudioSetup.configureForNight()
+        if isListening { sound.restartIfNeeded() }
+        tone.resumeIfNeeded()
     }
 
     // MARK: Signals
@@ -231,7 +265,9 @@ final class NightController: ObservableObject {
         alarmTime = newAlarm
         Task { await BackupAlarm.schedule(at: newAlarm) }
         Haptics.shared.tap(.medium)
-        withAnimation(.easeInOut(duration: 1)) { phase = (config?.sunriseMinutes ?? 0) > 0 ? .sunrise : .sleeping }
+        let backToSunrise = (config?.sunriseMinutes ?? 0) > 0
+        if !backToSunrise { Screen.brightness = 0.02 }
+        withAnimation(.easeInOut(duration: 1)) { phase = backToSunrise ? .sunrise : .sleeping }
     }
 
     /// Ends the night, saves everything and shows the summary.
@@ -240,6 +276,7 @@ final class NightController: ObservableObject {
         phase = .saving
         ticker?.invalidate()
         ticker = nil
+        stopWatchingAudio()
         tone.fadeOut(1.2)
         sound.stop()
         motion.stop()
