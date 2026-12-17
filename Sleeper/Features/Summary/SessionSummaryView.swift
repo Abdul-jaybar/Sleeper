@@ -240,14 +240,16 @@ struct SessionSummaryView: View {
 
     private var shareCard: some View {
         VStack(spacing: 12) {
-            Button {
-                showPost = true
-            } label: {
-                Label(session.sharedToFeed ? "Posted to friends" : "Post to friends",
-                      systemImage: session.sharedToFeed ? "checkmark.circle.fill" : "paperplane.fill")
+            if FeatureFlags.friendsFeed {
+                Button {
+                    showPost = true
+                } label: {
+                    Label(session.sharedToFeed ? "Posted to friends" : "Post to friends",
+                          systemImage: session.sharedToFeed ? "checkmark.circle.fill" : "paperplane.fill")
+                }
+                .buttonStyle(GlowButtonStyle())
+                .disabled(session.sharedToFeed)
             }
-            .buttonStyle(GlowButtonStyle())
-            .disabled(session.sharedToFeed)
 
             HStack(spacing: 12) {
                 StoryShareButton(session: session, name: displayName)

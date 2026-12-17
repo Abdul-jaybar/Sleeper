@@ -52,8 +52,10 @@ struct MainTabs: View {
             Tab("Tonight", systemImage: "moon.stars.fill", value: AppTab.tonight) {
                 TonightView()
             }
-            Tab("Friends", systemImage: "person.2.fill", value: AppTab.friends) {
-                FeedView()
+            if FeatureFlags.friendsFeed {
+                Tab("Friends", systemImage: "person.2.fill", value: AppTab.friends) {
+                    FeedView()
+                }
             }
             Tab("You", systemImage: "chart.bar.fill", value: AppTab.you) {
                 ProfileView()
