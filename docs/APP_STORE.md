@@ -16,7 +16,7 @@ Everything else is prepared here.
 
 | Decision | Why it matters | Suggestion |
 |---|---|---|
-| **Store name** | App Store names must be unique, and "Sleeper" is already used by a large fantasy sports app ("Sleeper - Fantasy Sports"). The plain name will almost certainly be refused, and that company could object to a close match. | Use **Sleeper: Sleep Timelapse** if App Store Connect accepts it, and do a quick trademark search first. Otherwise choose a new name; the app's on-screen name is one line in `project.yml`. |
+| **Store name** | Decided: **Sleeper: Sleep Timelapse**. The plain name "Sleeper" is used by a large fantasy sports app. | A quick trademark search before you submit is still wise. The home-screen name under the icon stays "Sleeper". |
 | **Friends tab** | It runs on sample people until real accounts exist. Apple rejects apps that show placeholder content. | Done already: debug builds show it, App Store builds hide it (`Sleeper/App/FeatureFlags.swift`). Sharing to Instagram, Messages and so on still works through the story card and video. |
 | **Price** | Free is simplest and needs no tax or banking forms. | Free for version 1. Sleeper+ can come later as a subscription. |
 | **Support email** | Shown publicly on the support page. | Make a fresh address for the app instead of a personal one. |
