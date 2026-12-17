@@ -43,3 +43,11 @@ Sleeper/
                 SocialService (sample friends for now), battery and screen
   Features/     Onboarding, Tonight, Night (clock + sunrise), Summary, Feed, Profile, Settings
 ```
+
+## Web demo
+
+`web/` is a phone-sized web preview of the app (plain HTML, CSS and JavaScript, no build step). It mirrors the iPhone app's screens: the night timelapse, the bedside clock with red mode and dimming, the sunrise alarm, the morning score and a sample friends feed. "Try a 90-second demo night" runs a whole night with a sunrise in about a minute and a half.
+
+Browsers can't do everything the iPhone app does: they can't change screen brightness, run with the phone locked, set a backup system alarm, play haptics on iPhone, see the charger or block apps. The demo says so in its "About this demo" sheet. Everything it records stays in the browser.
+
+To run it locally, serve the folder with any static server, for example `npx serve web`.

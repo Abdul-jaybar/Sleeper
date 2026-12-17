@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#08091a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Sleeper">
+  <meta name="description" content="Sleeper demo: film your night, wake to a sunrise, share how long you slept.">
+  <title>Sleeper</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="icon" href="icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <canvas id="stars" aria-hidden="true"></canvas>
+
+  <!-- Intro -->
+  <section id="onboard" class="screen" hidden>
+    <div class="ob-track">
+      <div class="ob-page">
+        <div class="ob-art flex-art">
+          <div class="flex-row"><span class="avatar a1">MC</span><span class="flex-num" data-count="9.2">0</span><span class="flex-unit">h</span></div>
+          <div class="flex-row dim"><span class="avatar a2">JA</span><span class="flex-num small">2.1</span><span class="flex-unit">h</span></div>
+        </div>
+        <h1>Film your night.<br>Flex your sleep.</h1>
+        <p>Sleeper timelapses your whole night. In the morning, watch it back in seconds and show friends who really slept.</p>
+      </div>
+      <div class="ob-page">
+        <div class="ob-art sunrise-art"><div class="sun"></div><div class="horizon"></div></div>
+        <h1>Wake up to a sunrise.</h1>
+        <p>Before your alarm the screen glows from deep red to warm gold, like a dawn lamp on your nightstand.</p>
+      </div>
+      <div class="ob-page">
+        <div class="ob-art wave-art"><svg viewBox="0 0 300 120" preserveAspectRatio="none"><path id="obWave" d=""/></svg></div>
+        <h1>Know how you slept.</h1>
+        <p>Movement and noise turn into a score every morning. Everything is worked out on your phone.</p>
+      </div>
+      <div class="ob-page">
+        <h1>What should friends call you?</h1>
+        <input id="obName" class="field" placeholder="Your first name" maxlength="24" autocomplete="given-name">
+        <p class="hint">This is a demo. Nothing you do here leaves your phone.</p>
+      </div>
+    </div>
+    <div class="ob-foot">
+      <div class="dots"><i></i><i></i><i></i><i></i></div>
+      <button id="obNext" class="btn glow">Continue</button>
+    </div>
+  </section>
+
+  <!-- Main tabs -->
+  <section id="app" class="screen" hidden>
+    <div class="demo-pill" id="demoPill">Demo</div>
+
+    <div class="tab-page" data-tab="tonight">
+      <header class="top">
+        <div>
+          <p class="eyebrow" id="greeting">Good evening</p>
+          <h2>Tonight</h2>
+        </div>
+        <div class="streak" id="streakChip">🔥 0</div>
+      </header>
+
+      <div class="card rise" id="alarmCard">
+        <div class="row between">
+          <span class="label">Alarm</span>
+          <label class="switch"><input type="checkbox" id="alarmOn"><span></span></label>
+        </div>
+        <button class="big-time" id="alarmTime">7:00 <small>AM</small></button>
+        <p class="sub" id="alarmSummary">You'll get 8h if you sleep now</p>
+        <div class="chip-label">Sunrise before alarm</div>
+        <div class="chips" id="dawnChips" data-pref="dawn"></div>
+        <div class="chip-label">Smart wake window</div>
+        <div class="chips" id="smartChips" data-pref="smart"></div>
+      </div>
+
+      <div class="card rise">
+        <span class="label">Tonight's mode</span>
+        <div class="modes">
+          <button class="mode" data-mode="timelapse"><span class="ico">🎥</span><b>Timelapse</b><small>Film the night</small></button>
+          <button class="mode" data-mode="anonymous"><span class="ico">🌙</span><b>Numbers only</b><small>No camera</small></button>
+        </div>
+        <button class="link-btn" id="frameBtn">Frame your shot</button>
+      </div>
+
+      <div class="card rise">
+        <span class="label">Sounds</span>
+        <div class="menu-row"><span>Fall asleep to</span><select id="sleepSound"></select></div>
+        <div class="menu-row"><span>Wake up to</span><select id="wakeSound"></select></div>
+        <button class="link-btn" id="previewSound">Preview wake sound</button>
+      </div>
+
+      <div class="charge-banner rise">⚡️ Plug in your phone and lean it against something. Sleeper keeps the screen on all night.</div>
+
+      <div id="lastNight"></div>
+      <div class="spacer"></div>
+
+      <div class="start-bar">
+        <button class="btn glow" id="startNight">Start night</button>
+        <button class="btn ghost" id="demoNight">Try a 90-second demo night</button>
+      </div>
+    </div>
+
+    <div class="tab-page" data-tab="friends" hidden>
+      <header class="top"><div><p class="eyebrow">This week</p><h2>Friends</h2></div></header>
+      <div class="seg"><button class="on" data-seg="feed">Feed</button><button data-seg="board">Leaderboard</button></div>
+      <p class="sample-note">✨ Sample friends for now. Real friends arrive with accounts.</p>
+      <div id="asleepNow"></div>
+      <div id="feed"></div>
+      <div id="board" hidden></div>
+    </div>
+
+    <div class="tab-page" data-tab="you" hidden>
+      <header class="top">
+        <div><p class="eyebrow" id="youName">You</p><h2>Your sleep</h2></div>
+        <button class="icon-btn" id="settingsBtn" aria-label="Settings">⚙︎</button>
+      </header>
+      <div id="youBody"></div>
+    </div>
+
+    <nav class="tabbar">
+      <button data-go="tonight" class="on"><span>☾</span>Tonight</button>
+      <button data-go="friends"><span>👥</span>Friends</button>
+      <button data-go="you"><span>▮▮</span>You</button>
+      <i class="tab-ind"></i>
+    </nav>
+  </section>
+
+  <!-- Night mode -->
+  <section id="night" class="screen night" hidden>
+    <video id="cam" playsinline muted></video>
+    <div class="night-clock" id="nightClock">
+      <div class="clock-time" id="clockTime">11:42</div>
+      <div class="clock-sub" id="clockSub">Alarm 7:00 AM · 7h 18m to go</div>
+    </div>
+    <div class="night-controls" id="nightControls">
+      <div class="status-row" id="statusRow"></div>
+      <div class="ctl-row">
+        <button class="round" id="redBtn" aria-label="Red light">●</button>
+        <button class="hold" id="holdEnd"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29"/></svg><span>Hold to end</span></button>
+        <button class="round" id="nightInfo" aria-label="About night mode">i</button>
+      </div>
+      <p class="tiny">Swipe up or down to dim · Tap to hide</p>
+    </div>
+    <div class="dimmer" id="dimmer"></div>
+    <div class="demo-banner" id="demoBanner" hidden>Demo night: 8 hours in 90 seconds</div>
+  </section>
+
+  <!-- Sunrise / ringing -->
+  <section id="sunrise" class="screen sunrise-screen" hidden>
+    <div class="sky" id="sky"></div>
+    <div class="sunball" id="sunball"></div>
+    <div class="wake">
+      <div class="wake-time" id="wakeTime">7:00</div>
+      <div class="wake-greet" id="wakeGreet">The sun is coming up</div>
+      <div class="wake-slept" id="wakeSlept"></div>
+      <div class="wake-actions" id="wakeActions" hidden>
+        <button class="btn ghost light" id="snooze">Snooze 9 min</button>
+        <div class="slide" id="slide"><div class="slide-knob" id="slideKnob">☀︎</div><span class="shimmer">Slide to wake</span></div>
+      </div>
+      <button class="link-btn light" id="wakeEarly">I'm up already</button>
+    </div>
+  </section>
+
+  <!-- Morning summary -->
+  <section id="summary" class="screen summary" hidden>
+    <div class="sum-scroll" id="sumBody"></div>
+  </section>
+
+  <!-- Sheets -->
+  <div class="sheet-wrap" id="sheetWrap" hidden>
+    <div class="sheet" id="sheet"></div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
