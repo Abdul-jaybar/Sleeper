@@ -231,7 +231,7 @@ button { background: none; border: 0; cursor: pointer; padding: 0; }
 .sum-hero p { color: var(--sec); margin: 8px 0 0; font-size: 16px; }
 .player { position: relative; border-radius: 26px; overflow: hidden; background: #0b0c20; aspect-ratio: 9 / 13; margin-bottom: 14px; animation: riseIn 0.8s 0.1s var(--ease) both; }
 .player canvas { width: 100%; height: 100%; display: block; }
-.player .speeds { position: absolute; right: 10px; bottom: 10px; display: flex; gap: 4px; background: rgba(0,0,0,0.45); padding: 4px; border-radius: 12px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.player .speeds { position: absolute; right: 10px; top: 10px; display: flex; gap: 4px; background: rgba(0,0,0,0.45); padding: 4px; border-radius: 12px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 .player .speeds button { padding: 5px 9px; border-radius: 9px; font-size: 13px; font-weight: 700; color: rgba(255,255,255,0.7); }
 .player .speeds button.on { background: rgba(255,255,255,0.2); color: #fff; }
 .player .count { position: absolute; left: 12px; top: 12px; font-size: 12px; padding: 4px 9px; border-radius: 9px; background: rgba(0,0,0,0.45); }
@@ -282,3 +282,10 @@ button { background: none; border: 0; cursor: pointer; padding: 0; }
 .comment b { margin-right: 6px; }
 .limit-list { padding-left: 18px; color: var(--sec); line-height: 1.5; }
 .limit-list b { color: #fff; }
+/* Dark text once the sunrise is bright enough that white text washes out. */
+.sunrise-screen.bright { color: #3a1a0a; }
+.sunrise-screen.bright .wake-slept { color: rgba(58,26,10,0.75); }
+.sunrise-screen.bright .link-btn.light, .sunrise-screen.bright #wakeEarly { color: rgba(58,26,10,0.8); }
+.sunrise-screen.bright .btn.ghost.light { color: #3a1a0a; background: rgba(255,255,255,0.35); }
+.sunrise-screen.bright .slide { background: rgba(255,255,255,0.35); }
+.sunrise-screen.bright .shimmer { background-image: linear-gradient(90deg, rgba(58,26,10,0.45) 0%, #3a1a0a 50%, rgba(58,26,10,0.45) 100%); }

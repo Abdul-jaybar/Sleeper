@@ -709,7 +709,9 @@
       sun.style.opacity = 0.15 + 0.85 * light;
       sun.style.background = `radial-gradient(circle, rgba(255,247,225,${0.4 + 0.6 * light}) 0%, rgba(255,170,100,${0.55 * light}) 18%, rgba(255,120,77,0) 45%)`;
       $("#wakeTime").textContent = clockParts(v).hm;
-      $("#wakeTime").style.color = `rgba(255,255,255,${0.35 + 0.6 * light})`;
+      const bright = light > 0.62;
+      $("#sunrise").classList.toggle("bright", bright);
+      $("#wakeTime").style.color = bright ? "rgba(58,26,10,0.9)" : `rgba(255,255,255,${0.35 + 0.6 * light})`;
     },
   };
   function resetSlide() { const k = $("#slideKnob"); k.style.transition = "transform 0.4s var(--spring)"; k.style.transform = "translateX(0)"; }
