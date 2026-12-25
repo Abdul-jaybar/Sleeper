@@ -43,7 +43,7 @@ class CoreTest {
     }
 
     @Test fun `week starts on Monday and adds naps to nights`() {
-        val s = Stats(listOf(night(day, 7f), night(day, 1f, bed = 14)), 8f, day)
+        val s = Stats(listOf(night(day, 7f), night(day.plusDays(1), 1f, bed = 14)), 8f, day)
         assertEquals(1, s.week().first().first.dayOfWeek.value)
         assertEquals(8f, s.hoursOn(day), 0.01f)
     }
