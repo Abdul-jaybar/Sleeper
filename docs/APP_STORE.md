@@ -17,7 +17,7 @@ Everything else is prepared here.
 | Decision | Why it matters | Suggestion |
 |---|---|---|
 | **Store name** | Decided: **Sleeper: Sleep Timelapse**. The plain name "Sleeper" is used by a large fantasy sports app. | A quick trademark search before you submit is still wise. The home-screen name under the icon stays "Sleeper". |
-| **Friends tab** | It runs on sample people until real accounts exist. Apple rejects apps that show placeholder content. | Done already: debug builds show it, App Store builds hide it (`Sleeper/App/FeatureFlags.swift`). Sharing to Instagram, Messages and so on still works through the story card and video. |
+| **Friends tab** | Real friends need the server in `supabase/README.md`. Without it there are only sample people, and Apple rejects placeholder content. | Ship version 1 without the server: App Store builds hide the tab by themselves (`Sleeper/App/FeatureFlags.swift`). Turn friends on in an update, using the checklist at the end of section 4. Sharing to Instagram, Messages and so on still works through the story card and video. |
 | **Price** | Free is simplest and needs no tax or banking forms. | Free for version 1. Sleeper+ can come later as a subscription. |
 | **Support email** | Shown publicly on the support page. | Make a fresh address for the app instead of a personal one. |
 
@@ -124,9 +124,19 @@ That gives the label **"Data Not Collected"**. This is accurate because:
 - Sound is analysed live on the phone, and no audio is recorded or saved.
 - Sharing only happens when the user taps a share button and picks where it goes, which Apple doesn't count as collection.
 
-**When the real friends feed ships**, this answer must change (name, user ID, sleep data shared with other users). Update the label before that version goes to review.
-
 The privacy manifest (`Sleeper/Resources/PrivacyInfo.xcprivacy`) already matches this: no tracking, no collected data, and the two required-reason APIs it uses (UserDefaults, file timestamps).
+
+### When friends are on
+
+A build with `BACKEND_HOST` set sends data to your server, so change these before it goes to review:
+
+1. **Privacy label:** Yes, we collect data. Declare **Name**, **User ID**, **Health** (sleep times and score) and **Other User Content** (captions and comments). All of it linked to the user, used for App Functionality, none for tracking.
+2. **Privacy manifest:** add the same four to `NSPrivacyCollectedDataTypes`: `NSPrivacyCollectedDataTypeName`, `NSPrivacyCollectedDataTypeUserID`, `NSPrivacyCollectedDataTypeHealth`, `NSPrivacyCollectedDataTypeOtherUserContent`, each linked, not tracking, purpose `NSPrivacyCollectedDataTypePurposeAppFunctionality`.
+3. **Privacy policy:** replace "What we collect: Nothing" with what the join screen lists, say that Supabase hosts it, and that Settings → Delete my friends account removes it.
+4. **Store description:** take out "No account" and "stay on your iPhone unless you choose to share them", or say they describe the app with Friends off.
+5. **Age rating:** user-generated content **Yes**. The app already has reporting, blocking, removing and account deletion, which Apple requires. Apple also asks for a way to filter objectionable words and for terms that users agree to, so add those before you submit.
+6. **Review notes:** say that Friends is optional, needs no login, and give the reviewer a friend code from a second device so they can see a real feed.
+7. **Reports:** check the `reports` table daily.
 
 **Permission prompts** the app shows (already in `project.yml`):
 
@@ -222,7 +232,7 @@ Sleeper is not a medical device and says so in the app and the description. Slee
 Answer **None / No** to every content question (violence, sexual content, profanity, drugs, gambling, horror, medical information, and so on).
 
 - **Unrestricted web access:** No
-- **User-generated content / messaging:** No, for version 1 (the Friends feed is hidden in App Store builds). Change to Yes when the real feed ships, which also needs reporting and blocking tools.
+- **User-generated content / messaging:** No, for version 1 (the Friends feed is hidden in App Store builds). Change to Yes when friends are on (see the end of section 4).
 - **Age assurance / parental controls:** No
 - **Health or wellness topics:** answer Yes if asked about wellness content; the app gives general wellbeing information, not medical treatment.
 
@@ -261,7 +271,7 @@ Don't show the Friends tab in screenshots, since App Store builds hide it.
 |---|---|---|
 | Background audio used for something other than sound | 2.5.4 | It plays a sleep sound and the alarm, and records for snore detection; explained in the review notes. |
 | Health claims | 1.4.1 | "Not a medical device" in the app, the description and Settings. Stages labelled as estimates. |
-| Placeholder content | 2.1 | Sample friends hidden in App Store builds. |
+| Placeholder content | 2.1 | Friends tab hidden in App Store builds that have no server. |
 | Name confusion with another app | 4.1 / 5.2 | Use a distinct store name (section 1). |
 | Privacy label doesn't match | 5.1.1 | Nothing collected, and the manifest agrees. |
 
@@ -270,5 +280,5 @@ Don't show the Friends tab in screenshots, since App Store builds hide it.
 ## 10. Later (not needed for version 1)
 
 - **App blocking at night** needs Apple's Family Controls entitlement. Request it with Apple's Family Controls distribution request form on developer.apple.com once the app exists in App Store Connect. Approval can take weeks.
-- **Real friends feed** needs Sign in with Apple, a small backend (for example CloudKit or Supabase), reporting and blocking, and an updated privacy label and age rating.
+- **Friends** needs your Supabase project (`supabase/README.md`) and the checklist at the end of section 4.
 - **Sleeper+ subscription** needs the Paid Apps agreement, tax and banking forms in App Store Connect, and In-App Purchase set up.

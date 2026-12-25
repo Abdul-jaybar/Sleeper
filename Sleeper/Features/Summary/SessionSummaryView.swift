@@ -61,6 +61,10 @@ struct SessionSummaryView: View {
             }
             .confirmationDialog("Delete this night?", isPresented: $confirmDelete, titleVisibility: .visible) {
                 Button("Delete night and video", role: .destructive) {
+                    if session.sharedToFeed {
+                        let id = session.id
+                        Task { try? await social.deleteNight(id) }
+                    }
                     if let url = session.timelapseURL { try? FileManager.default.removeItem(at: url) }
                     context.delete(session)
                     try? context.save()
@@ -240,7 +244,7 @@ struct SessionSummaryView: View {
 
     private var shareCard: some View {
         VStack(spacing: 12) {
-            if FeatureFlags.friendsFeed {
+            if FeatureFlags.friendsFeed, social.phase != .off {
                 Button {
                     showPost = true
                 } label: {
@@ -339,6 +343,8 @@ struct PostSheet: View {
     @AppStorage(Pref.displayName) private var displayName = ""
     @State private var anonymous = false
     @State private var caption = ""
+    @State private var posting = false
+    @State private var problem: String?
 
     var body: some View {
         NavigationStack {
@@ -348,29 +354,44 @@ struct PostSheet: View {
                         .lineLimit(1...3)
                 }
                 Section {
+                    Label("Friends see your sleep times, score, snoring minutes and movement chart.", systemImage: "person.2.fill")
+                        .font(.footnote)
+                }
+                Section {
                     Toggle(isOn: $anonymous) {
                         Label("Numbers only", systemImage: "eye.slash.fill")
                     }
                     .disabled(session.timelapseURL == nil)
                 } footer: {
                     Text(session.timelapseURL == nil
-                         ? "This night has no video, so friends see your time and score only."
-                         : (anonymous ? "Friends see your time, score and snoring. Not the video." : "Friends can watch your timelapse."))
+                         ? "This night has no video."
+                         : (anonymous
+                            ? "The video is left off your own card too."
+                            : "Your card plays the timelapse for you. The video isn't uploaded, so to show a friend, send it with the Video button."))
                 }
             }
             .scrollContentBackground(.hidden)
             .background(Theme.night)
+            .problemAlert($problem)
             .navigationTitle("Post your night")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Post") {
-                        social.share(session, name: displayName, anonymous: anonymous, caption: caption)
-                        Haptics.shared.success()
-                        dismiss()
+                        posting = true
+                        Task {
+                            let posted = await attempt($problem) {
+                                try await social.share(session, name: displayName, anonymous: anonymous, caption: caption)
+                            }
+                            posting = false
+                            guard posted else { return }
+                            Haptics.shared.success()
+                            dismiss()
+                        }
                     }
                     .fontWeight(.semibold)
+                    .disabled(posting)
                 }
             }
         }

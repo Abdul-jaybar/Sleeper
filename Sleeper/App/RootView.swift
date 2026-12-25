@@ -7,6 +7,9 @@ struct RootView: View {
     @EnvironmentObject private var social: SocialService
     @EnvironmentObject private var battery: BatteryMonitor
     @Environment(\.modelContext) private var context
+    @AppStorage(Pref.displayName) private var displayName = ""
+    @AppStorage(Pref.sleepGoalHours) private var goalHours = 8.0
+    @Query(sort: \SleepSession.start, order: .reverse) private var sessions: [SleepSession]
     @State private var tab: AppTab = .tonight
     @State private var summary: SleepSession?
 
@@ -38,10 +41,31 @@ struct RootView: View {
                 night.finishedSession = nil
             }
         }
+        .task(id: shownToFriends) {
+            // Wait a moment so typing a name doesn't send every letter.
+            try? await Task.sleep(for: .seconds(1))
+            guard !Task.isCancelled else { return }
+            // Quiet on purpose: the next change sends it again.
+            try? await social.update(shownToFriends.stats)
+        }
         .onAppear {
             // Never touch tonight's session while a night is running.
             if !night.isActive { NightController.recoverUnfinished(in: context) }
         }
+    }
+}
+
+private struct ShownToFriends: Equatable {
+    var name: String
+    var stats: SocialStats
+}
+
+private extension RootView {
+    var shownToFriends: ShownToFriends {
+        ShownToFriends(name: displayName, stats: SocialStats(
+            weekHours: SleepScorer.weekHours(sessions),
+            streak: SleepScorer.streak(sessions, goalHours: goalHours),
+            asleepSince: night.isActive ? night.startedAt : nil))
     }
 }
 

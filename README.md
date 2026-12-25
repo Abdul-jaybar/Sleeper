@@ -7,7 +7,7 @@
 - **Bedside clock.** Pure black screen, optional red clock, burn-in protection, swipe to dim, hold the sun to end the night.
 - **Sunrise alarm.** The screen glows from deep red to warm white over 10 to 45 minutes before your alarm, then a soft wake sound swells in. Smart wake rings early if you're already stirring. A backup system alarm (AlarmKit) rings if the app was closed.
 - **Sleep tracking.** Snoring detected on-device with Apple's sound recognition. Movement from the camera or from the phone on your mattress. A score out of 100, a chart of the night and estimated still, light and restless time.
-- **Friends.** A feed with 💤 reactions and comments, a weekly leaderboard, nudges, streaks and story cards to post anywhere.
+- **Friends.** Swap friend codes, then a feed with 💤 reactions and comments, a weekly leaderboard, nudges and who's asleep right now. Report, block and remove built in. Needs a free server you own: see [supabase/README.md](supabase/README.md).
 - **Charging ritual.** A custom haptic and animation when you plug in, and a reminder when you haven't.
 
 See [docs/PLAN.md](docs/PLAN.md) for the product plan and [docs/APP_STORE.md](docs/APP_STORE.md) for the release kit.
@@ -31,7 +31,8 @@ A free Apple ID lets you run it on your own phone for 7 days at a time. The App 
 
 - **SwiftUI + SwiftData**, native iOS 26 (Liquid Glass tab bar, SF Symbols animations, Core Haptics).
 - `project.yml` is the source of truth for the Xcode project (XcodeGen), so there is no merge-conflict-prone `.xcodeproj` in git.
-- Every push is compiled on a macOS build server by GitHub Actions (`.github/workflows/build.yml`).
+- Every push is compiled and tested on a macOS build server by GitHub Actions (`.github/workflows/build.yml`).
+- No third-party code in the app.
 
 ```
 Sleeper/
@@ -40,8 +41,10 @@ Sleeper/
   Models/       SleepSession (SwiftData), settings keys
   Services/     NightController (runs the night), TimelapseRecorder, SoundMonitor,
                 MotionMonitor, ToneEngine (synthesised sounds), BackupAlarm, SleepScorer,
-                SocialService (sample friends for now), battery and screen
+                SocialService and Backend (friends), battery and screen
   Features/     Onboarding, Tonight, Night (clock + sunrise), Summary, Feed, Profile, Settings
+SleeperTests/   unit tests for the score, streaks and friends (against a pretend server)
+supabase/       the friends database, its rules and their tests
 ```
 
 ## Web demo

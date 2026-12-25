@@ -12,7 +12,10 @@ struct SettingsView: View {
     @AppStorage(Pref.snoreDetection) private var snoreDetection = true
     @AppStorage(Pref.redLight) private var redLight = true
     @AppStorage(Pref.onboarded) private var onboarded = true
+    @EnvironmentObject private var social: SocialService
     @State private var confirmDelete = false
+    @State private var confirmLeave = false
+    @State private var problem: String?
 
     var body: some View {
         NavigationStack {
@@ -59,6 +62,16 @@ struct SettingsView: View {
                     Text("Privacy")
                 }
 
+                if social.hasAccount {
+                    Section {
+                        Button("Delete my friends account", role: .destructive) { confirmLeave = true }
+                    } header: {
+                        Text("Friends")
+                    } footer: {
+                        Text("Your friends account belongs to this iPhone. If you delete it, or move to a new iPhone, you start again with a new friend code.")
+                    }
+                }
+
                 Section {
                     LabeledContent("Version", value: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")
                 } footer: {
@@ -71,6 +84,19 @@ struct SettingsView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
             .sensoryFeedback(.selection, trigger: interval)
+            .problemAlert($problem)
+            .confirmationDialog("Delete your friends account?", isPresented: $confirmLeave, titleVisibility: .visible) {
+                Button("Delete account", role: .destructive) {
+                    Task {
+                        let gone = await attempt($problem) { try await social.deleteAccount() }
+                        guard gone else { return }
+                        SleepSession.markUnposted(in: context)
+                        Haptics.shared.warning()
+                    }
+                }
+            } message: {
+                Text("Your name, friends, posted nights and comments are removed from the server. Nights on this iPhone stay. It can't be undone.")
+            }
             .confirmationDialog("Delete everything?", isPresented: $confirmDelete, titleVisibility: .visible) {
                 Button("Delete all nights and videos", role: .destructive) {
                     try? context.delete(model: SleepSession.self)
@@ -79,7 +105,8 @@ struct SettingsView: View {
                     Haptics.shared.warning()
                 }
             } message: {
-                Text("This removes every night, score and timelapse from this iPhone. It can't be undone.")
+                Text("This removes every night, score and timelapse from this iPhone. It can't be undone."
+                     + (social.hasAccount ? " Nights you posted stay in the friends feed until you delete them there." : ""))
             }
         }
     }
@@ -93,7 +120,9 @@ struct PrivacyDetailView: View {
                 item("mic.fill", "Microphone", "Listens for snoring and loud sounds while a night is running. Sound is analysed live on your iPhone and thrown away. Nothing is recorded.")
                 item("figure.walk.motion", "Motion", "If your iPhone is on the bed, small movements help tell restless sleep from still sleep.")
                 item("alarm.fill", "Backup alarm", "Sleeper sets a system alarm a couple of minutes after your wake time, so you still wake up if the app was closed.")
-                item("person.2.fill", "Friends", "In this version the feed lives on your iPhone and uses sample friends. When accounts arrive, only nights you choose to post will be uploaded.")
+                if BackendConfig.current != nil {
+                    item("person.2.fill", "Friends", "Off until you turn it on. Then your name, hours this week, streak and whether you're asleep are stored on Sleeper's server for your friends to see. A night's times, score, snoring minutes and movement chart are added only if you post it. Videos and sound never leave your iPhone.")
+                }
                 item("chart.bar.fill", "No tracking", "No ads, no analytics, no data sold. Delete everything any time in Settings.")
             }
             .padding(22)

@@ -54,6 +54,14 @@ final class SleepSession {
         return FileManager.default.fileExists(atPath: url.path) ? url : nil
     }
 
+    /// Let nights be posted again after they leave the friends feed. Without an id, all of them.
+    @MainActor
+    static func markUnposted(_ id: UUID? = nil, in context: ModelContext) {
+        let posted = (try? context.fetch(FetchDescriptor<SleepSession>())) ?? []
+        for session in posted where session.sharedToFeed && (id == nil || session.id == id) { session.sharedToFeed = false }
+        try? context.save()
+    }
+
     /// Minutes grouped into estimated phases. Estimated from movement and sound only.
     var phases: PhaseBreakdown { PhaseBreakdown(movement: movementByMinute, noise: noiseByMinute) }
 }

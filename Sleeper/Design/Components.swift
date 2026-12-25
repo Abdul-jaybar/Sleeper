@@ -194,3 +194,26 @@ struct RiseIn: ViewModifier {
 extension View {
     func riseIn(_ index: Int = 0) -> some View { modifier(RiseIn(index: index)) }
 }
+
+/// Runs something that can fail and puts what went wrong in `problem`. Returns whether it worked.
+@MainActor @discardableResult
+func attempt(_ problem: Binding<String?>, _ work: () async throws -> Void) async -> Bool {
+    do {
+        try await work()
+        return true
+    } catch is CancellationError {
+        return false
+    } catch {
+        problem.wrappedValue = (error as? BackendError)?.message ?? "Something went wrong. Please try again."
+        return false
+    }
+}
+
+extension View {
+    /// Shows `problem` as an alert until it's dismissed.
+    func problemAlert(_ problem: Binding<String?>) -> some View {
+        alert(problem.wrappedValue ?? "", isPresented: Binding(get: { problem.wrappedValue != nil }, set: { if !$0 { problem.wrappedValue = nil } })) {
+            Button("OK", role: .cancel) {}
+        }
+    }
+}

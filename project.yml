@@ -10,6 +10,10 @@ settings:
     MARKETING_VERSION: "0.1.0"
     CURRENT_PROJECT_VERSION: "1"
     DEVELOPMENT_TEAM: ""
+    # Real friends: your Supabase project's host (like abcdefgh.supabase.co, without https://) and its
+    # publishable key. Leave both empty to build without friends. See supabase/README.md.
+    BACKEND_HOST: ""
+    BACKEND_KEY: ""
 targets:
   Sleeper:
     type: application
@@ -38,8 +42,24 @@ targets:
         UIRequiresFullScreen: true
         UIBackgroundModes: [audio]
         ITSAppUsesNonExemptEncryption: false
+        SleeperBackendHost: $(BACKEND_HOST)
+        SleeperBackendKey: $(BACKEND_KEY)
         NSCameraUsageDescription: "Sleeper films an optional timelapse of your night so you can watch it back and share it if you want. The video stays on your iPhone unless you choose to share it."
         NSMicrophoneUsageDescription: "Sleeper listens for snoring and noise while you sleep to score your night. Sound is analysed on your iPhone and never recorded or uploaded."
         NSMotionUsageDescription: "If your iPhone is on your mattress, Sleeper uses motion to tell restless sleep from still sleep."
         NSAlarmKitUsageDescription: "Sleeper sets a backup alarm so you still wake up on time if the app is closed overnight."
         NSPhotoLibraryAddUsageDescription: "Save your sleep timelapse to your Photos."
+    scheme:
+      testTargets:
+        - SleeperTests
+  SleeperTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: SleeperTests
+    dependencies:
+      - target: Sleeper
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.sleeper.ios.tests
+        GENERATE_INFOPLIST_FILE: YES

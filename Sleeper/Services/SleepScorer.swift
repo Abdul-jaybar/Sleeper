@@ -41,6 +41,12 @@ enum SleepScorer {
         return Breakdown(duration: duration, calm: calm, quiet: quiet, steady: steady)
     }
 
+    /// Hours slept in nights that ended in the last seven days.
+    static func weekHours(_ sessions: [SleepSession], now: Date = .now) -> Double {
+        let start = now.addingTimeInterval(-7 * 86_400)
+        return sessions.filter { ($0.end ?? .distantPast) > start }.map(\.duration).reduce(0, +) / 3600
+    }
+
     /// Consecutive nights, ending last night, that reached at least 85% of the goal.
     static func streak(_ sessions: [SleepSession], goalHours: Double) -> Int {
         let cal = Calendar.current

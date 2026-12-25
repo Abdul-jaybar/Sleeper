@@ -33,10 +33,10 @@ Sleeper borrows these *mechanics*. Its name, look, words and artwork are its own
 | Tracking | Snoring via Apple's built-in sound classifier (on device). Loudness and sudden noises. Movement from camera frame differences and the phone's motion sensor. Per-minute timeline. |
 | Morning report | Big duration and verdict, score ring with breakdown (length, calm, quiet, routine), night chart with snore dots, still/light/restless split, mood check-in, timelapse player with ½× to 4×. |
 | Sharing | Story card image (works for anonymous nights), video export, post to friends feed with caption and numbers-only option. |
-| Friends | Feed with 💤 reactions and comments, "asleep right now", weekly leaderboard with nudges. **Sample friends for now** (see below). |
+| Friends | Feed with 💤 reactions and comments, "asleep right now", weekly leaderboard with nudges, friend codes and requests, report, block and remove. Runs on your own Supabase project (`supabase/README.md`); without one, debug builds show sample friends and App Store builds hide the tab. |
 | You | Streak, last-7-days chart vs goal, totals, 12-week sleep map, list of nights, delete a night. |
 | Charging | Custom Core Haptics "dock" pattern and bolt animation when a charger is plugged in while the app is open; reminder when not charging. |
-| Privacy | Everything stays on the phone. No accounts, analytics or ads. Delete all in Settings. |
+| Privacy | Everything stays on the phone unless you turn on Friends, and then only what the join screen lists. No analytics or ads. Delete all in Settings. |
 
 ## What iOS does and doesn't allow (honest list)
 - **Keeping the app open all night:** yes. We disable auto-lock and keep a black screen. If the person locks the phone, filming pauses (iOS stops the camera in the background), but snore listening and the alarm sound keep going because of the audio background mode.
@@ -49,7 +49,7 @@ Sleeper borrows these *mechanics*. Its name, look, words and artwork are its own
 - **Filming in the dark:** the camera can't see in total darkness. Night boost and a little light help; the clock badge and the counter still make the clip shareable.
 
 ## Phase 2
-1. **Real friends**: Sign in with Apple, a backend (Supabase or CloudKit), friend codes and contacts, push notifications for 💤 and nudges, uploads only for nights people post. Swap `SocialService`.
+1. **Friends, next steps**: Sign in with Apple so an account survives a new iPhone (needs the paid developer account), push notifications for 💤, requests and nudges, timelapse video for friends (needs storage and moderation).
 2. **Screen Time blocking** during the night (Family Controls entitlement).
 3. **Snore clips**: optionally save 10-second snippets to play back in the morning (opt-in, on device).
 4. **Editor**: trim, speed, stickers for the timelapse like Latent's.
