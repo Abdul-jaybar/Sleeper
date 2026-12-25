@@ -28,7 +28,7 @@ def find(text, exact=False):
     for n in tree():
         for k in ("text", "content-desc"):
             v = n.get(k) or ""
-            if (v == text) if exact else (text.lower() in v.lower()):
+            if (v.lower() == text.lower()) if exact else (text.lower() in v.lower()):
                 a = list(map(int, re.findall(r"\d+", n.get("bounds")))); return ((a[0] + a[2]) / 2 / D, (a[1] + a[3]) / 2 / D)
 def press(text, wait=1.2, exact=False):
     p = find(text, exact)
