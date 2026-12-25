@@ -54,6 +54,9 @@ class WakeActivity : ComponentActivity() {
         }
     }
 
+    override fun onResume() { super.onResume(); WakeHub.showing = true }
+    override fun onPause() { super.onPause(); WakeHub.showing = false }
+
     private fun brightness(v: Float) { window.attributes = window.attributes.apply { screenBrightness = v } }
 }
 

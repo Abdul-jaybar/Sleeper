@@ -75,9 +75,9 @@ fun Welcome(s: Settings, now: LocalDateTime, top: Dp, bottom: Dp, onChange: (Set
                             Gap(28.dp)
                             T("When do you\nget up?", Type.display(52.sp))
                             Box(Modifier.weight(1f).fillMaxWidth(), Alignment.Center) {
-                                WakeDial(s.alarmHour * 60 + s.alarmMinute, now, 316.dp) { onChange(s.copy(alarmHour = it / 60, alarmMinute = it % 60)) }
+                                WakeDial(s.alarmHour * 60 + s.alarmMinute, now, 316.dp, goal = s.goal) { onChange(s.copy(alarmHour = it / 60, alarmMinute = it % 60)) }
                             }
-                            T("Turn the ring. The lit part is the sleep you'd get if you went to bed now.", Type.text(16.sp, Color(0xFFD9D0C2)))
+                            T("Turn the ring. The lit part is your sleep.", Type.text(16.sp, Color(0xFFD9D0C2)))
                             Gap(26.dp)
                         }
                         else -> {

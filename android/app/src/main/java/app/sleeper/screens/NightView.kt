@@ -47,6 +47,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
@@ -162,11 +163,13 @@ fun BedsideClock(ui: NightUi, onEnd: () -> Unit, onDim: (Float) -> Unit, control
             .pointerInput(Unit) { detectVerticalDragGestures(onDragEnd = { setDim(dim) }) { _, d -> dim = (dim - d / size.height * 1.3f).coerceIn(0f, 1f); touched++ } },
     ) {
         val wide = maxWidth > maxHeight
+        // Sized to the screen, not to the phone's text setting, so four digits always fit.
+        val digits = ((if (wide) maxHeight.value * 0.53f else maxWidth.value * 0.4f) / LocalDensity.current.fontScale).sp
         Column(
             Modifier.align(Alignment.Center).offset(dx.dp / 3, dy.dp / 3 - if (wide) 0.dp else 40.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            T(Fmt.digits(ui.now.hour, ui.now.minute), Type.display(if (wide) 220.sp else 164.sp, ink))
+            T(Fmt.digits(ui.now.hour, ui.now.minute), Type.display(digits, ink))
             Gap(if (wide) 4.dp else 10.dp)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (s.alarmOn) {

@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -57,18 +58,19 @@ fun Sunrise(ui: SunriseUi, onSnooze: () -> Unit, onUp: () -> Unit) {
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val wide = maxWidth > maxHeight
+        val digits = ((if (wide) maxHeight.value * 0.42f else maxWidth.value * 0.36f) / LocalDensity.current.fontScale).sp
         Canvas(Modifier.fillMaxSize()) { dawn(light) }
         Column(Modifier.align(if (wide) Alignment.CenterStart else Alignment.TopCenter).padding(top = if (wide) 0.dp else 118.dp, start = if (wide) 60.dp else 0.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             T(
                 when {
-                    ui.ringing -> if (ui.name.isBlank()) "Good morning" else "Good morning, ${ui.name}"
+                    ui.ringing -> (when (ui.now.hour) { in 4..11 -> "Good morning"; in 12..17 -> "Good afternoon"; else -> "Good evening" }) + if (ui.name.isBlank()) "" else ", ${ui.name}"
                     ui.snoozedUntil != null -> "Ringing again at ${Fmt.time(ui.snoozedUntil)}"
                     else -> "First light"
                 },
                 Type.text(18.sp, ink.copy(alpha = 0.85f), FontWeight.Medium),
             )
             Gap(4.dp)
-            T(Fmt.digits(ui.now.hour, ui.now.minute), Type.display(if (wide) 170.sp else 138.sp, ink))
+            T(Fmt.digits(ui.now.hour, ui.now.minute), Type.display(digits, ink))
         }
         Column(Modifier.align(if (wide) Alignment.CenterEnd else Alignment.BottomCenter).padding(bottom = if (wide) 0.dp else 62.dp, end = if (wide) 70.dp else 0.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             HoldRing("Hold to get up", low, 176.dp, 1300, onUp, Modifier.graphicsLayer { if (ui.ringing) { scaleX = breath; scaleY = breath } }) {

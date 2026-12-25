@@ -1,5 +1,6 @@
 package app.sleeper.screens
 
+import app.sleeper.design.TopFade
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -75,7 +76,8 @@ fun You(all: List<Night>, settings: Settings, today: LocalDate, top: Dp, bottom:
     val picked = if (tag.isBlank()) real else real.filter { it.tag == tag }
     val stats = remember(picked, settings.goal, today) { Stats(picked, settings.goal, today) }
 
-    LazyColumn(Modifier.fillMaxSize().background(Ink.room), contentPadding = PaddingValues(top = top, bottom = bottom)) {
+    Box(Modifier.fillMaxSize().background(Ink.room)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(top = top, bottom = bottom)) {
         item {
             Box(Modifier.fillMaxWidth().height(60.dp).padding(horizontal = 16.dp), Alignment.CenterEnd) { RoundButton(Icons.Gear, "Settings", onClick = onSettings) }
             Row(Modifier.padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -125,6 +127,8 @@ fun You(all: List<Night>, settings: Settings, today: LocalDate, top: Dp, bottom:
                 }
             }
         }
+    }
+    TopFade(top)
     }
 }
 

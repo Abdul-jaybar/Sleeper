@@ -94,7 +94,7 @@ fun Tonight(
     val p = LocalPlatform.current
     val s = ui.settings
     val film = s.mode == Mode.Film
-    val until = untilWake(ui.now, s)
+    val rest = Fmt.rest(ui.now.hour * 60 + ui.now.minute, s.alarmHour * 60 + s.alarmMinute, s.goal)
     val reveal = remember { Animatable(0f) }
     LaunchedEffect(Unit) { reveal.animateTo(1f, tween(1100, 120, FastOutSlowInEasing)) }
 
@@ -147,16 +147,12 @@ fun Tonight(
             Gap(12.dp)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(30.dp)) {
                 Side(Icons.Alarm, "Alarm", onAlarm)
-                StartButton(ui.now.hour * 60 + ui.now.minute, if (s.alarmOn) until else 0, reveal.value, false, 138.dp, onStart)
+                StartButton(rest.from, if (s.alarmOn) rest.minutes else 0, reveal.value, false, 138.dp, onStart)
                 Side(Icons.Flip, "Switch camera", onFlip, film && ui.cameraAllowed)
             }
             Gap(12.dp)
             T(
-                when {
-                    !s.alarmOn -> "Start when you're in bed"
-                    until <= 14 * 60 -> "${Fmt.span(until * 60_000L)} if you sleep now"
-                    else -> "Alarm set for tomorrow"
-                },
+                if (s.alarmOn) rest.line else "Start when you're in bed",
                 Type.text(14.sp, Color.White.copy(alpha = 0.82f), FontWeight.Medium).copy(shadow = onFilm),
             )
         }
@@ -170,7 +166,7 @@ internal fun FilmButton(icon: androidx.compose.ui.graphics.vector.ImageVector, l
 @Composable
 private fun Side(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit, enabled: Boolean = true) {
     val a by animateFloatAsState(if (enabled) 1f else 0.25f)
-    Box(Modifier.press(label, enabled, onClick = onClick).size(52.dp), Alignment.Center) { Glyph(icon, 25.dp, Ink.linen.copy(alpha = a)) }
+    Box(Modifier.press(label, enabled, onClick = onClick).size(52.dp).background(Color(0xFF0B0A09).copy(alpha = 0.42f * a), CircleShape), Alignment.Center) { Glyph(icon, 24.dp, Ink.linen.copy(alpha = a)) }
 }
 
 @Composable

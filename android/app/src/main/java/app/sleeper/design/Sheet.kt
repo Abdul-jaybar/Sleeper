@@ -49,7 +49,7 @@ fun Sheet(open: Boolean, bottom: Dp, onClose: () -> Unit, content: @Composable C
     Box(Modifier.fillMaxSize()) {
         Box(Modifier.fillMaxSize().graphicsLayer { alpha = (1 - y.value).coerceIn(0f, 1f) }.background(Color(0xB3000000)).pointerInput(Unit) { detectTapGestures { onClose() } })
         Column(
-            Modifier.align(Alignment.BottomCenter).widthIn(max = 560.dp).fillMaxWidth()
+            Modifier.align(Alignment.BottomCenter).padding(top = 44.dp).widthIn(max = 560.dp).fillMaxWidth()
                 .onSizeChanged { height = it.height.coerceAtLeast(1) }
                 .graphicsLayer { translationY = y.value.coerceAtLeast(-0.02f) * height }
                 .clip(RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp)).background(Ink.surface)

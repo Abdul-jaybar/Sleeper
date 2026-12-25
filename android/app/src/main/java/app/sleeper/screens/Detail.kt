@@ -1,5 +1,7 @@
 package app.sleeper.screens
 
+import androidx.compose.ui.graphics.graphicsLayer
+import app.sleeper.design.TopFade
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -74,13 +76,15 @@ fun Detail(
     val score = remember(night, stats) { Score.of(night, stats.goal, stats.nights) }
     val film = night.mode == Mode.Film && night.video != null
 
+    val scroll = rememberScrollState(scrolled)
+    val far = with(androidx.compose.ui.platform.LocalDensity.current) { 130.dp.toPx() }
     Box(Modifier.fillMaxSize().background(Ink.room)) {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState(scrolled))) {
+        Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
             Box(Modifier.fillMaxWidth().aspectRatio(if (film) 0.74f else 0.95f).clip(RoundedCornerShape(bottomStart = 34.dp, bottomEnd = 34.dp))) {
                 NightPicture(night, playing, Modifier.fillMaxSize().press(if (playing) "Pause" else "Play", give = 1f) { playing = !playing }, speed) { head = it }
                 Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to Color(0x73000000), 0.25f to Color.Transparent, 0.55f to Color.Transparent, 1f to Color(0xE0000000))))
                 if (!playing && film) Box(Modifier.align(Alignment.Center).size(74.dp).background(Color(0x73000000), CircleShape), Alignment.Center) { Glyph(Icons.Play, 30.dp) }
-                Row(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(22.dp), Arrangement.SpaceBetween, Alignment.Bottom) {
+                Row(Modifier.align(Alignment.BottomStart).fillMaxWidth().graphicsLayer { alpha = 1f - ((scroll.value - far) / far).coerceIn(0f, 1f) }.padding(22.dp), Arrangement.SpaceBetween, Alignment.Bottom) {
                     Column {
                         T(Fmt.span(night.millis), Type.display(76.sp, Ink.light(maxOf(night.hours, 4.6f))), lines = 1)
                         T(Fmt.range(night), Type.stamp(Color.White.copy(alpha = 0.78f), 13.sp))
@@ -107,6 +111,7 @@ fun Detail(
                 Gap(bottom + 92.dp)
             }
         }
+        TopFade(top + 46.dp) { ((scroll.value - far) / far).coerceIn(0f, 1f) }
         Row(Modifier.fillMaxWidth().padding(top = top + 8.dp, start = 16.dp, end = 16.dp), Arrangement.SpaceBetween) { FilmButton(Icons.Back, "Back", onBack) }
         Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Brush.verticalGradient(0f to Color.Transparent, 0.45f to Ink.room)).padding(start = 20.dp, end = 20.dp, top = 30.dp, bottom = bottom + 14.dp)) {
             MainButton("Share this night", Modifier.fillMaxWidth(), Icons.Share, onClick = onShare)

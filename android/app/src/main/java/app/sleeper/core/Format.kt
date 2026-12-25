@@ -15,6 +15,14 @@ object Fmt {
         val h = s / 3600; val m = s / 60 % 60
         return when { h > 0 && m == 0L -> "${h}h"; h > 0 -> "${h}h ${m}m"; m > 0 -> "${m}m"; else -> "${s}s" }
     }
+    /** What a wake time means right now: the hours still on offer, or in the daytime, when to be asleep. */
+    data class Rest(val from: Int, val minutes: Int, val line: String)
+    fun rest(now: Int, wake: Int, goal: Float): Rest {
+        val left = (wake - now + 1440) % 1440
+        if (left in 1..660) return Rest(now, left, "${span(left * 60_000L)} if you sleep now")
+        val want = (goal * 60).toInt(); val bed = (wake - want + 1440) % 1440
+        return Rest(bed, want, "Asleep by ${time(bed / 60, bed % 60)} for ${hours(goal)}")
+    }
     fun hours(h: Float): String = span((h * 3_600_000).toLong())
 
     fun stopwatch(millis: Long): String {

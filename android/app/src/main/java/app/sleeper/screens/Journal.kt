@@ -1,5 +1,6 @@
 package app.sleeper.screens
 
+import app.sleeper.design.TopFade
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -64,7 +65,8 @@ fun Journal(nights: List<Night>, stats: Stats, top: Dp, bottom: Dp, onOpen: (Nig
         val mid = (info.viewportStartOffset + info.viewportEndOffset) / 2
         info.visibleItemsInfo.filter { it.key is String && (it.key as String).startsWith("n") }.minByOrNull { kotlin.math.abs(it.offset + it.size / 2 - mid) }?.key
     } }
-    LazyColumn(Modifier.fillMaxSize().background(Ink.room), list, PaddingValues(top = top, bottom = bottom)) {
+    Box(Modifier.fillMaxSize().background(Ink.room)) {
+    LazyColumn(Modifier.fillMaxSize(), list, PaddingValues(top = top, bottom = bottom)) {
         item("head") {
             Row(Modifier.fillMaxWidth().height(60.dp).padding(start = 20.dp, end = 16.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
                 Row(verticalAlignment = Alignment.CenterVertically) { Mark(34.dp); Gap(8.dp); T("Sleeper", Type.display(31.sp)) }
@@ -77,6 +79,8 @@ fun Journal(nights: List<Night>, stats: Stats, top: Dp, bottom: Dp, onOpen: (Nig
             items(nights, key = { "n" + it.id }) { n -> NightCard(n, stats, playing == "n" + n.id, { onShare(n) }) { onOpen(n) } }
         }
     }
+    TopFade(top)
+    }
 }
 
 /** Seven mornings, each as tall and as bright as the night before it. */
@@ -88,7 +92,7 @@ fun WeekStrip(stats: Stats, modifier: Modifier = Modifier) {
         Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.Bottom) {
             Column {
                 T("This week", Type.text(13.sp, Ink.faint, FontWeight.Medium))
-                T(Fmt.hours(slept.sumOf { it.second.toDouble() }.toFloat()), Type.display(44.sp))
+                T(if (slept.isEmpty()) "0h" else Fmt.hours(slept.sumOf { it.second.toDouble() }.toFloat()), Type.display(44.sp))
             }
             if (stats.streak > 0) Row(Modifier.padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Glyph(Icons.Sun, 18.dp, Ink.ember); Gap(6.dp)

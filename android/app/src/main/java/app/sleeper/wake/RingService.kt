@@ -47,6 +47,8 @@ data class Waking(val light: Float, val ringing: Boolean, val snoozedUntil: Long
 object WakeHub {
     internal val flow = MutableStateFlow<Waking?>(null)
     val state: StateFlow<Waking?> = flow
+    /** The sunrise is already in front of them, so Android's banner would only cover it. */
+    @Volatile var showing = false
 }
 
 /** First light, then the alarm. Runs on its own, with or without the rest of the app. */
@@ -169,6 +171,9 @@ class RingService : Service() {
         if (!NightHub.onScreen) runCatching { startActivity(Intent(this, WakeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
     }
 
+    /** Snoozed, or already on screen: stay in the shade. */
+    private fun hushed(open: PendingIntent?) = open == null || NightHub.onScreen || WakeHub.showing
+
     private fun foreground(p: Plan?, ringing: Boolean) {
         NotificationManagerCompat.from(this).cancel(SNOOZE_ID)
         val open = PendingIntent.getActivity(this, 3, Intent(this, WakeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
@@ -177,10 +182,10 @@ class RingService : Service() {
     }
 
     private fun notification(title: String, text: String, open: PendingIntent?, actions: Boolean = false): Notification =
-        NotificationCompat.Builder(this, SleeperApp.WAKE).setSmallIcon(R.drawable.ic_notification).setContentTitle(title).setContentText(text).setColor(0xFFFF6B3D.toInt())
-            .setCategory(NotificationCompat.CATEGORY_ALARM).setPriority(NotificationCompat.PRIORITY_MAX).setVisibility(NotificationCompat.VISIBILITY_PUBLIC).setOngoing(open != null).setShowWhen(false)
+        NotificationCompat.Builder(this, if (hushed(open)) SleeperApp.NIGHT else SleeperApp.WAKE).setSmallIcon(R.drawable.ic_notification).setContentTitle(title).setContentText(text).setColor(0xFFFF6B3D.toInt())
+            .setCategory(NotificationCompat.CATEGORY_ALARM).setPriority(if (hushed(open)) NotificationCompat.PRIORITY_LOW else NotificationCompat.PRIORITY_MAX).setVisibility(NotificationCompat.VISIBILITY_PUBLIC).setOngoing(open != null).setShowWhen(false)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
-            .apply { if (open != null) { setContentIntent(open); setFullScreenIntent(open, true) }; if (actions) addAction(0, "Snooze", PendingIntent.getService(this@RingService, 4, Intent(this@RingService, RingService::class.java).setAction(SNOOZE), PendingIntent.FLAG_IMMUTABLE)) }
+            .apply { if (open != null) { setContentIntent(open); if (!hushed(open)) setFullScreenIntent(open, true) }; if (actions) addAction(0, "Snooze", PendingIntent.getService(this@RingService, 4, Intent(this@RingService, RingService::class.java).setAction(SNOOZE), PendingIntent.FLAG_IMMUTABLE)) }
             .build()
 
     companion object {

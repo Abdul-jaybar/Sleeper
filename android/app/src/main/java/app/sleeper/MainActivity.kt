@@ -121,7 +121,11 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge(androidx.activity.SystemBarStyle.dark(0), androidx.activity.SystemBarStyle.dark(0))
         Store.open(this)
         val platform = AndroidPlatform(this)
-        setContent { CompositionLocalProvider(LocalPlatform provides platform) { Box(Modifier.fillMaxSize().background(Ink.room)) { App(platform) } } }
+        setContent {
+            // Honour larger text up to the point where the big numbers would stop fitting.
+            val d = androidx.compose.ui.platform.LocalDensity.current
+            CompositionLocalProvider(LocalPlatform provides platform, androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(d.density, d.fontScale.coerceAtMost(1.2f))) { Box(Modifier.fillMaxSize().background(Ink.room)) { App(platform) } }
+        }
     }
 
     override fun onResume() { super.onResume(); NightHub.onScreen = true }

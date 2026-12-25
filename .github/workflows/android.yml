@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write   # only to keep the latest build and its pictures on the android-output branch
+  contents: write   # only to keep the latest build and its pictures on the android-output branches
 
 concurrency:
   group: android-${{ github.ref }}
@@ -50,6 +50,9 @@ jobs:
     needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix: { api: [29, 34, 35] }
     env:
       ANDROID_AVD_HOME: /home/runner/avd
     steps:
@@ -64,9 +67,9 @@ jobs:
         run: |
           # The runner image already holds Google's SDK and its licences; nothing is accepted here.
           SM=$ANDROID_HOME/cmdline-tools/latest/bin
-          $SM/sdkmanager --install "system-images;android-34;default;x86_64" "emulator" "platform-tools" < /dev/null | tail -2
+          $SM/sdkmanager --install "system-images;android-${{ matrix.api }};default;x86_64" "emulator" "platform-tools" < /dev/null | tail -2
           mkdir -p $ANDROID_AVD_HOME
-          echo no | $SM/avdmanager create avd -n phone -k "system-images;android-34;default;x86_64" --force
+          echo no | $SM/avdmanager create avd -n phone -k "system-images;android-${{ matrix.api }};default;x86_64" --force
           cat >> $ANDROID_AVD_HOME/phone.avd/config.ini <<'C'
           hw.lcd.width=1080
           hw.lcd.height=2400
@@ -93,11 +96,11 @@ jobs:
           python3 android/tools/emulator/night.py sleeper.apk shots
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: shots, path: shots, retention-days: 14 }
+        with: { name: "shots-${{ matrix.api }}", path: shots, retention-days: 14 }
       - name: Keep the build and its pictures on their own branch
         if: always() && github.event_name == 'push'
         run: |
           mkdir out && cp app-release-unsigned.apk out/ && cp -r shots out/ 2>/dev/null; cp emulator.log out/ 2>/dev/null; cd out
-          git init -q -b android-output && git add -A
+          git init -q -b android-output-${{ matrix.api }} && git add -A
           git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "Build ${{ github.run_number }} from ${GITHUB_SHA::7}"
-          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" android-output
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" android-output-${{ matrix.api }}

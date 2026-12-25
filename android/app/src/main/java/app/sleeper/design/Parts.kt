@@ -1,5 +1,6 @@
 package app.sleeper.design
 
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
@@ -223,3 +224,10 @@ fun Bar(title: String, modifier: Modifier = Modifier, left: @Composable BoxScope
     }
 
 val Page = PaddingValues(horizontal = 20.dp)
+
+/** Lets a scrolling page dissolve under the status bar instead of running into it. */
+@Composable
+fun TopFade(top: Dp, alpha: () -> Float = { 1f }) = Box(
+    Modifier.fillMaxWidth().height(top + 22.dp).graphicsLayer { this.alpha = alpha() }
+        .background(Brush.verticalGradient(0f to Ink.room, 0.55f to Ink.room.copy(alpha = 0.9f), 1f to Color.Transparent)),
+)

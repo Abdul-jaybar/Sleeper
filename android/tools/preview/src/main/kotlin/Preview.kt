@@ -119,6 +119,14 @@ val shots: List<Shot> get() {
         Shot("26-editor-trim") { Editor(nights[0], 8f, top, bottom, null, {}, { _, _ -> }, 3, Look(Sticker.Verdict, app.sleeper.design.Timer.Elapsed, from = 0.1f, to = 0.8f)) },
         Shot("27-editor-hours") { Editor(nights[2], 8f, top, bottom, null, {}, { _, _ -> }) },
         Shot("29-week-card", 360, 640) { val m = androidx.compose.ui.text.rememberTextMeasurer(); Canvas(Modifier.fillMaxSize()) { with(LookPainter(m, 8f)) { week(st, "Noaman") } } },
+        Shot("30-small-wake", 360, 640) { OverTonight { WakeSheet(base, nowNight, {}, {}, {}) } },
+        Shot("31-small-tonight", 360, 640) { Tonight1(TonightUi(nowNight, base)) },
+        Shot("32-small-morning", 360, 640) { Morning(nights[0], 8f, base.tags, top, bottom, { _, _ -> }, { _, _ -> }, {}) },
+        Shot("33-small-editor", 360, 640) { Editor(nights[0], 8f, top, bottom, null, {}, { _, _ -> }) },
+        Shot("34-small-welcome", 360, 640) { Welcome(base, nowNight, top, bottom, {}, {}, 1) },
+        Shot("36-day-welcome") { Welcome(base, today.atTime(15, 20), top, bottom, {}, {}, 1) },
+        Shot("37-day-tonight") { Tonight1(TonightUi(today.atTime(15, 20), base)) },
+        Shot("35-small-ring", 360, 640) { Sunrise(SunriseUi(today.atTime(7, 0), 1f, true, "Noaman", 9), {}, {}) },
         Shot("28-settings") { SettingsPage(base, listOf(Check("Alarm", "Allowed to ring at an exact time", true, id = "a"), Check("Battery", "Android may put Sleeper to sleep", false, "Allow", "b"), Check("Over the lock screen", "The sunrise can open by itself", true, id = "c")), "14 nights, 312 MB. 41 GB free.", "1.0", top, bottom, {}, {}, {}, {}, {}, {}) },
     )
 }

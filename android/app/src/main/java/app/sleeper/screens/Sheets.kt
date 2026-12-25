@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -74,12 +75,11 @@ import kotlin.math.sin
 
 /** Turn the ring to set the time. Five minutes a click; crossing twelve flips morning and evening. */
 @Composable
-fun WakeDial(minute: Int, now: LocalDateTime, size: Dp, on: Boolean = true, onMinute: (Int) -> Unit) {
+fun WakeDial(minute: Int, now: LocalDateTime, size: Dp, on: Boolean = true, goal: Float = 8f, onMinute: (Int) -> Unit) {
     val feel = LocalPlatform.current.feel
     val current by rememberUpdatedState(minute)
     val push by rememberUpdatedState(onMinute)
-    val from = now.hour * 60 + now.minute
-    val sleep = (minute - from + 1440) % 1440
+    val rest = Fmt.rest(now.hour * 60 + now.minute, minute, goal)
     Box(Modifier.size(size), Alignment.Center) {
         Canvas(Modifier.fillMaxSize().semantics { contentDescription = "Wake time ${Fmt.time(minute / 60, minute % 60)}" }.pointerInput(Unit) {
             var angle = 0f; var exact = 0f
@@ -94,7 +94,7 @@ fun WakeDial(minute: Int, now: LocalDateTime, size: Dp, on: Boolean = true, onMi
                 if (snapped != current) { feel.tick(); push(snapped) }
             }
         }) {
-            dial(from, if (on && sleep <= 720) sleep else 0, length = 0.12f, stroke = 0.0095f)
+            dial(rest.from, if (on) rest.minutes else 0, length = 0.12f, stroke = 0.0095f)
             val a = (minute % 720) / 720f * 2 * PI.toFloat() - PI.toFloat() / 2
             val r = this.size.minDimension / 2
             val at = center + Offset(cos(a), sin(a)) * (r * 0.74f)
@@ -106,7 +106,7 @@ fun WakeDial(minute: Int, now: LocalDateTime, size: Dp, on: Boolean = true, onMi
                 Ticking(Fmt.digits(minute / 60, minute % 60), (size.value * 0.235f).sp, if (on) Ink.linen else Ink.faint)
                 if (!Fmt.twentyFour) T(Fmt.half(minute / 60).lowercase(), Type.display((size.value * 0.075f).sp, Ink.dim), Modifier.press("Morning or evening") { onMinute((minute + 720) % 1440) }.padding(start = 5.dp, bottom = (size.value * 0.032f).dp))
             }
-            T(if (sleep <= 14 * 60) "${Fmt.span(sleep * 60_000L)} from now" else "Tomorrow", Type.text(14.sp, Ink.dim))
+            T(if (on) rest.line else "No alarm", Type.text(13.sp, Ink.dim))
         }
     }
 }
@@ -136,14 +136,14 @@ private fun Picks(options: List<Pair<String, Boolean>>, onPick: (Int) -> Unit) =
     Row(Modifier.horizontalScroll(rememberScrollState()), Arrangement.spacedBy(8.dp)) { options.forEachIndexed { i, (t, on) -> Chip(t, on) { onPick(i) } } }
 
 @Composable
-fun WakeSheet(s: Settings, now: LocalDateTime, onChange: (Settings) -> Unit, onHear: (WakeSound) -> Unit, onDone: () -> Unit) {
+fun androidx.compose.foundation.layout.ColumnScope.WakeSheet(s: Settings, now: LocalDateTime, onChange: (Settings) -> Unit, onHear: (WakeSound) -> Unit, onDone: () -> Unit) {
     Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
         T("Wake up", Type.display(32.sp)); Toggle(s.alarmOn, "Alarm") { onChange(s.copy(alarmOn = it)) }
     }
     T(if (s.alarmOn) "Rings on nights you start in Sleeper." else "Sleep until you're done.", Type.small)
     Gap(12.dp)
-    Column(Modifier.fillMaxWidth().height(452.dp).verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
-        WakeDial(s.alarmHour * 60 + s.alarmMinute, now, 278.dp, s.alarmOn) { onChange(s.copy(alarmHour = it / 60, alarmMinute = it % 60, alarmOn = true)) }
+    Column(Modifier.weight(1f, false).fillMaxWidth().heightIn(max = 470.dp).verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
+        WakeDial(s.alarmHour * 60 + s.alarmMinute, now, 278.dp, s.alarmOn, s.goal) { onChange(s.copy(alarmHour = it / 60, alarmMinute = it % 60, alarmOn = true)) }
         Gap(8.dp)
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             listOf(-1, 1).forEach { d ->
@@ -182,9 +182,9 @@ private fun Heading(title: String, line: String? = null) = Column(Modifier.paddi
 }
 
 @Composable
-fun NightSheet(s: Settings, silenceAllowed: Boolean, onChange: (Settings) -> Unit, onSilence: (Boolean) -> Unit, onDone: () -> Unit) {
+fun androidx.compose.foundation.layout.ColumnScope.NightSheet(s: Settings, silenceAllowed: Boolean, onChange: (Settings) -> Unit, onSilence: (Boolean) -> Unit, onDone: () -> Unit) {
     T("While you sleep", Type.display(32.sp)); Gap(18.dp)
-    Column(Modifier.fillMaxWidth().height(452.dp).verticalScroll(rememberScrollState())) {
+    Column(Modifier.weight(1f, false).fillMaxWidth().heightIn(max = 470.dp).verticalScroll(rememberScrollState())) {
         Heading("The screen", s.screen.line)
         Segments(Screen.values().map { it.title }, s.screen.ordinal) { onChange(s.copy(screen = Screen.values()[it])) }
         Gap(16.dp)

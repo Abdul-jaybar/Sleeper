@@ -58,7 +58,7 @@ class Developer {
     private fun develop(rotation: Int): Shot {
         val bright = mean()
         val black = floor() * 0.7f
-        val want = if (bright - black < TARGET) min(TARGET / max(0.5f, bright - black), 1.5f * sqrt(need.toFloat())).coerceAtLeast(1f) else 1f
+        val want = if (bright - black < TARGET) min(TARGET / max(0.5f, bright - black), 2f * sqrt(need.toFloat())).coerceAtLeast(1f) else 1f
         gain = if (gain == 1f && want > 1.5f) want else gain + (want - gain) * 0.35f
         val lift = gain; val base = if (lift > 1.05f) black else 0f
 
@@ -76,8 +76,8 @@ class Developer {
         val size = outW * outH; val chroma = min(lift, 1.9f); val one = 1f / added
         walk(outW / 2, outH / 2, sw / 2, sh / 2, ox / 2, oy / 2, scale, rotation) { o, s ->
             val i = s.coerceIn(0, u.size - 1)
-            out[size + o] = (128 + (u[i] * one - 128) * chroma).toInt().coerceIn(0, 255).toByte()
-            out[size + size / 4 + o] = (128 + (v[i] * one - 128) * chroma).toInt().coerceIn(0, 255).toByte()
+            out[size + o] = (128.5f + (u[i] * one - 128) * chroma).toInt().coerceIn(0, 255).toByte()
+            out[size + size / 4 + o] = (128.5f + (v[i] * one - 128) * chroma).toInt().coerceIn(0, 255).toByte()
         }
         return Shot(outW, outH, out, bright, movement())
     }
