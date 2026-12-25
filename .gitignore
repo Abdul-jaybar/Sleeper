@@ -6,3 +6,11 @@ build/
 *.xcuserstate
 xcuserdata/
 .DS_Store
+# Android
+android/**/build/
+android/.gradle/
+android/tools/preview/.gradle/
+android/local.properties
+android/.kotlin/
+*.keystore
+*.jks
