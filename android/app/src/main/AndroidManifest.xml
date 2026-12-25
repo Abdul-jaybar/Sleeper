@@ -27,6 +27,10 @@
     <!-- Saving a film to the gallery on Android 9 and older. -->
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
 
+    <!-- Sleeper has no way onto the internet, so a night can only leave through the share sheet. -->
+    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
+
     <application
         android:name=".SleeperApp"
         android:allowBackup="false"

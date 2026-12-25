@@ -28,6 +28,7 @@ import app.sleeper.core.Fmt
 import app.sleeper.core.WakeSound
 import app.sleeper.core.local
 import app.sleeper.night.NightHub
+import app.sleeper.phone.Checks
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -148,7 +149,7 @@ class RingService : Service() {
         // The alarm is Android's again. Keep the screen for a few seconds, then let the room go dark.
         val n = notification("Snoozed", "Ringing again at ${Fmt.time(at.local())}", null)
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
-        runCatching { NotificationManagerCompat.from(this).notify(SNOOZE_ID, n) }
+        if (Build.VERSION.SDK_INT < 33 || Checks.has(this, android.Manifest.permission.POST_NOTIFICATIONS)) getSystemService(android.app.NotificationManager::class.java).notify(SNOOZE_ID, n)
         stopSelf()
     }
 
