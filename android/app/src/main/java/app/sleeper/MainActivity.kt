@@ -132,12 +132,13 @@ class MainActivity : ComponentActivity() {
     override fun onPause() { super.onPause(); NightHub.onScreen = false }
 
     /** Night dress: hidden bars, a screen that stays on, free to turn on its side, and visible over the lock. */
-    fun night(on: Boolean) {
+    fun night(on: Boolean, waking: Boolean = false) {
         requestedOrientation = if (on) ActivityInfo.SCREEN_ORIENTATION_FULL_USER else ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
         if (Build.VERSION.SDK_INT >= 27) setShowWhenLocked(on)
         val bars = WindowCompat.getInsetsController(window, window.decorView)
-        if (on) { bars.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE; bars.hide(WindowInsetsCompat.Type.systemBars()) }
-        else { bars.show(WindowInsetsCompat.Type.systemBars()); brightness(-1f); awake(false) }
+        // Never hide the bars over an alarm: Android may cover it with a card explaining how to get them back.
+        if (on && !waking) { bars.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE; bars.hide(WindowInsetsCompat.Type.systemBars()) }
+        else { bars.show(WindowInsetsCompat.Type.systemBars()); if (!on) { brightness(-1f); awake(false) } }
     }
     fun awake(on: Boolean) = if (on) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     fun brightness(v: Float) { window.attributes = window.attributes.apply { screenBrightness = v } }
@@ -227,7 +228,7 @@ private fun App(platform: AndroidPlatform) {
     LaunchedEffect(scene) {
         when (scene) {
             "night" -> { activity.night(true); activity.awake(live?.settings?.screen != app.sleeper.core.Screen.Off) }
-            "wake" -> { activity.night(true); activity.awake(true) }
+            "wake" -> { activity.night(true, waking = true); activity.awake(true) }
             else -> activity.night(false)
         }
     }

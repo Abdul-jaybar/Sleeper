@@ -147,7 +147,7 @@ class RingService : Service() {
         val at = System.currentTimeMillis() + if (p.test) 10_000L else minutes * 60_000L
         Alarms.set(this, p.copy(ringAt = at, sunriseAt = at, snooze = Alarms.plan(this)?.snooze ?: p.snooze, unattended = if (unattended) p.unattended else 0))
         if (!unattended) NightHub.snoozed()
-        WakeHub.flow.value = Waking(0.62f, false, at, p.name, p.snooze)
+        WakeHub.flow.value = Waking(0.16f, false, at, p.name, p.snooze)
         // The alarm is Android's again. Keep the screen for a few seconds, then let the room go dark.
         val n = notification("Snoozed", "Ringing again at ${Fmt.time(at.local())}", null)
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)

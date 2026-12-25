@@ -10,6 +10,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -17,8 +18,6 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.core.view.WindowCompat
-import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.sleeper.MainActivity
 import app.sleeper.core.local
@@ -36,7 +35,6 @@ class WakeActivity : ComponentActivity() {
         super.onCreate(saved)
         enableEdgeToEdge()
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        WindowCompat.getInsetsController(window, window.decorView).apply { hide(WindowInsetsCompat.Type.systemBars()); systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE }
         val platform = AndroidPlatform(this)
         setContent {
             CompositionLocalProvider(LocalPlatform provides platform) {
@@ -69,6 +67,14 @@ fun WakeScreen(brightness: (Float) -> Unit, onDark: () -> Unit, onUp: () -> Unit
     var last by remember { mutableStateOf(state) }
     if (state != null) last = state
     val w = last ?: Waking(0f, false)
+    // The status bar turns dark once the sky is brighter than it is.
+    val window = androidx.activity.compose.LocalActivity.current?.window
+    val bright = w.light > 0.55f && w.snoozedUntil == null
+    DisposableEffect(window, bright) {
+        val bars = window?.let { WindowCompat.getInsetsController(it, it.decorView) }
+        fun ink(dark: Boolean) { bars?.isAppearanceLightStatusBars = dark; bars?.isAppearanceLightNavigationBars = dark }
+        ink(bright); onDispose { ink(false) }
+    }
     LaunchedEffect(w.light, w.ringing) { brightness(if (w.ringing) 1f else (0.01f + w.light * w.light * 0.99f).coerceIn(0.01f, 1f)) }
     LaunchedEffect(state) {
         if (state == null) { delay(600); if (WakeHub.state.value == null) onDark() }

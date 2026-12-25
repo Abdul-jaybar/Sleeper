@@ -6,7 +6,8 @@ P = "app.sleeper.android"; D = 420 / 160
 os.makedirs(out, exist_ok=True)
 fails = []
 def sh(*a, t=60, ok=True):
-    r = subprocess.run(["adb", *a], capture_output=True, timeout=t)
+    try: r = subprocess.run(["adb", *a], capture_output=True, timeout=t)
+    except subprocess.TimeoutExpired: print("SLOW", a[-1][:80], flush=True); return ""
     return (r.stdout + r.stderr).decode("utf8", "replace")
 def s(cmd, t=60): return sh("shell", cmd, t=t)
 def shot(name):
@@ -36,7 +37,7 @@ def press(text, wait=1.2, exact=False):
 def expect(cond, what):
     print(("ok   " if cond else "FAIL ") + what, flush=True)
     if not cond: fails.append(what)
-def top(): return s("dumpsys activity activities | grep -m1 topResumedActivity")
+def top(): return s("dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity|ResumedActivity:'")
 def until(f, secs, step=1.0):
     e = time.time() + secs
     while time.time() < e:
@@ -67,7 +68,9 @@ press("Turn the camera off", 1.5); shot("08-hours-only"); press("Turn the camera
 press("Journal", 1.5, True); shot("09-journal-empty")
 # --- a one-minute night, start to finish
 press("Try a one-minute night", 3); shot("10-live")
-time.sleep(8); shot("11-eyes-shut"); tap(200, 300); time.sleep(1); shot("12-clock-controls")
+time.sleep(2); g = find("Got it", True)
+if g: tap(*g)   # Android 15 explains full screen once per phone
+time.sleep(5); shot("11-eyes-shut"); tap(200, 300); time.sleep(1); shot("12-clock-controls")
 print(s(f"dumpsys activity services {P} | grep -E 'ServiceRecord|foregroundServiceType|isForeground'"))
 expect("types=0x" in s(f"dumpsys activity services {P}") or "isForeground=true" in s(f"dumpsys activity services {P}"), "night runs in the foreground")
 time.sleep(28); shot("13-first-light")
@@ -122,7 +125,7 @@ s("input keyevent 4"); time.sleep(1); t = s("date +%H:%M:%S").strip(); h, mi, se
 if se > 35: time.sleep(61 - se); h, mi, se = map(int, s("date +%H:%M:%S").strip().split(":"))
 at = (h * 60 + mi + 2) % 1440
 settings(alarmOn=True, alarmHour=at // 60, alarmMinute=at % 60, sunrise=0, mode="Film", screen="Off")
-s("logcat -c"); launch(); press("Start the night", 4, True); shot("40-real-night"); time.sleep(12)
+seen = s("logcat -d -b crash"); s("logcat -c"); launch(); press("Start the night", 4, True); shot("40-real-night"); time.sleep(12)
 print(s("dumpsys alarm | grep -A3 'app.sleeper' | head -12"))
 pid = s(f"pidof {P}").strip(); s("input keyevent 26"); time.sleep(3)
 print("films with the screen off:", s(f"dumpsys media.camera | grep -iE 'Client Package Name|Device [0-9]+ is' | head -6"))
@@ -143,5 +146,5 @@ print(crashed())
 settings(alarmOn=False, screen="Clock"); launch(); press("Start the night", 14, True); s("settings put system accelerometer_rotation 0; settings put system user_rotation 1"); time.sleep(3); shot("44-clock-wide")
 s("settings put system user_rotation 0"); time.sleep(2)
 log = s("logcat -d -s Sleeper:V AndroidRuntime:E", t=90); open(f"{out}/log.txt", "w").write(log); print(log[-6000:])
-c = s(f"logcat -d -b crash"); open(f"{out}/crash.txt", "w").write(c); expect(P not in c, "no crashes")
+c = seen + s(f"logcat -d -b crash"); open(f"{out}/crash.txt", "w").write(c); expect(P not in c, "no crashes")
 print("\n".join(["", "PROBLEMS:"] + fails) if fails else "\nALL GOOD"); sys.exit(1 if fails else 0)
