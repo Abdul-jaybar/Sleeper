@@ -85,7 +85,11 @@ final class SocialService: ObservableObject {
     var isSampleData: Bool { phase == .sample }
     var hasAccount: Bool { phase == .loading || phase == .ready }
 
-    init(backend: Backend? = BackendConfig.current.map { Backend(config: $0) }, defaults: UserDefaults = .standard) {
+    convenience init() {
+        self.init(backend: BackendConfig.current.map { Backend(config: $0) })
+    }
+
+    init(backend: Backend?, defaults: UserDefaults = .standard) {
         self.backend = backend
         self.defaults = defaults
         phase = backend.map { $0.hasAccount ? .loading : .off } ?? .sample
@@ -127,7 +131,8 @@ final class SocialService: ObservableObject {
         phase = .off
         posts = []; friends = []; requests = []; nudges = []
         code = ""; newestNudge = 0
-        [Self.videosKey, Self.nudgeKey].forEach(defaults.removeObject)
+        defaults.removeObject(forKey: Self.videosKey)
+        defaults.removeObject(forKey: Self.nudgeKey)
     }
 
     private func pushMe(to backend: Backend) async throws {
