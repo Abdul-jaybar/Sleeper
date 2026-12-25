@@ -277,3 +277,9 @@ fun SettingsPage(
     }
     Ask(sure, "Delete everything?", "Every night, film and sound on this phone, for good.", "Delete everything", bottom, { sure = false }) { sure = false; onDeleteAll() }
 }
+
+@Composable
+fun Licences(text: String, top: Dp, bottom: Dp, onBack: () -> Unit) = Column(Modifier.fillMaxSize().background(Ink.room).padding(top = top)) {
+    Bar("Fonts and icons", left = { RoundButton(Icons.Back, "Back", onClick = onBack) })
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp)) { Gap(12.dp); T(text, Type.text(13.sp, Ink.dim)); Gap(bottom + 24.dp) }
+}
