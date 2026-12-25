@@ -60,8 +60,14 @@ s("logcat -c")
 launch(); shot("01-welcome"); press("Get started"); shot("02-wake-time")
 swipe(120, 610, 206, 640, 500); time.sleep(.5); shot("03-dial-turned"); press("Continue"); shot("04-name")
 tap(206, 262); time.sleep(.5); s("input text Noaman"); s("input keyevent 4"); time.sleep(.6)
-for p in ("CAMERA", "RECORD_AUDIO", "POST_NOTIFICATIONS"): s(f"pm grant {P} android.permission.{p}")
-press("Continue", 4); shot("05-tonight"); expect(P in top(), "app is open after set-up")
+press("Continue", 2.5); shot("04b-permission")   # answer Android's own questions, as a person would
+for _ in range(3):
+    b = find("While using the app") or find("Allow", True)
+    if not b: break
+    tap(*b); time.sleep(2)
+time.sleep(2); got = s(f"dumpsys package {P} | grep 'granted=true'")
+expect("CAMERA" in got and "RECORD_AUDIO" in got, "permissions granted through Android's own questions")
+shot("05-tonight"); expect(P in top(), "app is open after set-up")
 press("Night screen", 1.5); shot("06-night-sheet"); press("Done", 1)
 press("Wake time", 1.5); shot("07-wake-sheet"); press("Done", 1)
 press("Turn the camera off", 1.5); shot("08-hours-only"); press("Turn the camera on", 2)
