@@ -149,7 +149,7 @@ private sealed interface Over {
 
 @Composable
 private fun App(platform: AndroidPlatform) {
-    val activity = LocalContext.current as MainActivity
+    val activity = androidx.activity.compose.LocalActivity.current as MainActivity
     val scope = rememberCoroutineScope()
     val settings by Store.settings.collectAsStateWithLifecycle()
     val nights by Store.nights.collectAsStateWithLifecycle()

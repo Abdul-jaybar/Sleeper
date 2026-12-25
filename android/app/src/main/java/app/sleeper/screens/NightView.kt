@@ -166,7 +166,7 @@ fun BedsideClock(ui: NightUi, onEnd: () -> Unit, onDim: (Float) -> Unit, control
             Modifier.align(Alignment.Center).offset(dx.dp / 3, dy.dp / 3 - if (wide) 0.dp else 40.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            T(Fmt.digits(ui.now.hour, ui.now.minute), Type.display(if (wide) 210.sp else 146.sp, ink))
+            T(Fmt.digits(ui.now.hour, ui.now.minute), Type.display(if (wide) 220.sp else 164.sp, ink))
             Gap(if (wide) 4.dp else 10.dp)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (s.alarmOn) {
