@@ -11,7 +11,8 @@ def sh(*a, t=60, ok=True):
     return (r.stdout + r.stderr).decode("utf8", "replace")
 def s(cmd, t=60): return sh("shell", cmd, t=t)
 def shot(name):
-    r = subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True, timeout=60).stdout
+    try: r = subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True, timeout=60).stdout
+    except subprocess.TimeoutExpired: print("SLOW screencap", name, flush=True); return
     open(f"{out}/{name}.png", "wb").write(r); print("shot", name, flush=True)
 def tap(x, y): s(f"input tap {int(x * D)} {int(y * D)}")
 def hold(x, y, ms): s(f"input swipe {int(x*D)} {int(y*D)} {int(x*D)} {int(y*D)} {ms}")
@@ -135,6 +136,8 @@ seen = s("logcat -d -b crash"); s("logcat -c"); launch(); press("Start the night
 print(s("dumpsys alarm | grep -A3 'app.sleeper' | head -12"))
 pid = s(f"pidof {P}").strip(); s("input keyevent 26"); time.sleep(3)
 print("films with the screen off:", s(f"dumpsys media.camera | grep -iE 'Client Package Name|Device [0-9]+ is' | head -6"))
+# Older emulators suspend their whole kernel here and stop answering adb. Real phones wake from that by their clock chip; these can't.
+s("echo sleeper-test > /sys/power/wake_lock")
 if pid: s(f"kill -9 {pid}")
 s("dumpsys battery unplug; dumpsys deviceidle enable; dumpsys deviceidle force-idle"); print("doze:", s("dumpsys deviceidle get deep").strip(), "awake:", s("dumpsys power | grep mWakefulness=").strip())
 due = until(lambda: "WakeActivity" in top() and "Awake" in s("dumpsys power | grep mWakefulness="), 190, 2)
