@@ -1,6 +1,13 @@
 # Sleeper ☾
 
-**Sleep is the new flex.** Sleeper turns your iPhone into a sunrise alarm clock for your nightstand, films your night as a timelapse you can share, and tells you how you slept: snoring, noise and tossing and turning.
+**Sleep is the new flex.** Sleeper is a sleep app for the phone on your nightstand. It films your night and turns it into a short timelapse, then wakes you with a sunrise on the screen. In the morning you see how long you slept and whether you snored, and you can share the film or just your hours.
+
+There are two versions, and neither is in an app store yet:
+
+- **iPhone:** the one on this page.
+- **Android:** newer, with its own design, on the [`android` branch](https://github.com/Abdul-jaybar/Sleeper/tree/android/android).
+
+## What the iPhone app does
 
 - **Timelapse nights.** One frame every 15 seconds, with a clock badge burned in. A full night becomes about a minute of video.
 - **Anonymous mode.** No camera. Just your time, score and snoring.
